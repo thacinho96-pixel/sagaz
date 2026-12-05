@@ -1,0 +1,19 @@
+{
+  "name": "Sagaz Base Finder",
+  "short_name": "SagazBase",
+  "description": "Encontre a base de Clash of Clans pelo print. Vídeos 3 estrelas e baselinks, sem anúncios.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -146,17 +146,16 @@ function render(){
   for (const scan of scanRequests){
     const card = document.createElement('div'); card.className='scan';
     const imgsrc = scan.result?.results?.[0]?.baseImage || scan.previewThumb;
-    let inner = `<div class="row"><strong>${escapeHtml(scan.title)}</strong><button data-del="${scan.id}">✕</button></div>`;
-    if (scan.status === 'searching') inner += `<p class="muted">⏳ searching…</p>`;
-    else if (scan.status === 'failed') inner += `<p class="bad">🛑 falhou: ${escapeHtml(scan.error||'')}</p>`;
+        let inner = `<div class="row scan-head"><strong>${escapeHtml(scan.title)}</strong><button class="btn-ghost" data-del="${scan.id}" aria-label="Remover">Remover</button></div>`;
+    if (scan.status === 'searching') inner += `<p class="muted searching">Buscando correspondências...</p>`;
+    else if (scan.status === 'failed') inner += `<p class="bad">Falhou: ${escapeHtml(scan.error||'')}</p>`;
     else {
       const results = [...(scan.result?.results||[]), ...(scan.result?.resultsRotated||[])];
-      inner += `<img src="${imgsrc}" alt="base" />`;
+      inner += `<img class="scan-preview" src="${imgsrc}" alt="Base enviada" loading="lazy" />`;
       if (!results.length) inner += `<p class="muted">Nenhuma base correspondente ainda. Adicione à biblioteca do clã ou ingira vídeos do YouTube.</p>`;
-      else inner += results.map((r,i)=>resultCard(scan, r, scan.forBaselink, i)).join('');
-      if (scan.result?.hiddenResults) inner += `<p class="muted">💎 ${scan.result.hiddenResults} resultados ocultos (no clone sem paywall aparecem; original exigiria crédito).</p>`;
-      // share all
-      if (results.length) inner += `<button data-shareall="${scan.id}">📤 Share all</button>`;
+      else inner += `<div class="matches">${results.map((r,i)=>resultCard(scan, r, scan.forBaselink, i)).join('')}</div>`;
+      if (scan.result?.hiddenResults) inner += `<p class="muted">${scan.result.hiddenResults} resultados ocultos (no clone sem paywall aparecem; original exigiria crédito).</p>`;
+      if (results.length) inner += `<div class="scan-actions"><button class="btn-secondary" data-shareall="${scan.id}">Compartilhar todos</button></div>`;
     }
     card.innerHTML = inner; root.appendChild(card);
   }
@@ -170,16 +169,22 @@ function render(){
 function resultCard(scan, r, baselink, i){
   const baseTo = r.baseImage || '';
   const id = `${scan.id}:${i}`;
-  return `<div class="scan" style="padding:.6rem">
-    <div class="row"><span class="rating ${ratingClass(r.matchRating)}">${r.matchRating}%</span><span class="muted">${fmtDate(r.dateTimeAdded)}</span></div>
-    ${r.extraInfo ? `<div class="muted">${escapeHtml(r.extraInfo)}</div>` : ''}
-    ${r.rotationAngle>0 ? `<div class="muted">Rotation: ${r.rotationAngle}°</div>` : ''}
-    ${r.providedBy ? `<div class="muted">Provided by <a href="${escapeAttr(r.providedByUrl||'#')}" target="_blank">${escapeHtml(r.providedBy)}</a></div>` : ''}
-    <div class="row">
-      <button data-inspect="${id}" data-baseto="${escapeAttr(baseTo)}" data-basefrom="${escapeAttr(scan.originalImg||'')}">🔍 Inspect</button>
-      <button data-link="${escapeAttr(baselink ? (r.baselinkUrl||'') : (r.url||''))}">🔗 Link</button>
-      <button data-share="${id}">📤/📋</button>
-    </div></div>`;
+  const link = baselink ? (r.baselinkUrl||'') : (r.url||'');
+  const rating = Number(r.matchRating || 0);
+  return `<article class="match-card">
+    <div class="match-top">
+      <span class="rating ${ratingClass(rating)}">${rating}%</span>
+      <span class="muted">${fmtDate(r.dateTimeAdded)}</span>
+      ${r.rotationAngle>0 ? `<span class="tag">Rotação ${r.rotationAngle}°</span>` : ''}
+    </div>
+    ${r.extraInfo ? `<p class="muted match-info">${escapeHtml(r.extraInfo)}</p>` : ''}
+    ${r.providedBy ? `<p class="muted match-info">Por <a href="${escapeAttr(r.providedByUrl||'#')}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.providedBy)}</a></p>` : ''}
+    <div class="match-actions">
+      <button class="btn-secondary" data-inspect="${id}" data-baseto="${escapeAttr(baseTo)}" data-basefrom="${escapeAttr(scan.originalImg||'')}">Inspecionar</button>
+      <button class="btn-secondary" data-link="${escapeAttr(link)}" ${link ? '' : 'disabled'}>Abrir link</button>
+      <button class="btn-secondary" data-share="${id}">Compartilhar</button>
+    </div>
+  </article>`;
 }
 
 // keep last rendered results for share lookups

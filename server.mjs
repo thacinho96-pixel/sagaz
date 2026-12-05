@@ -27,7 +27,8 @@ await mkdir(UPLOADS, { recursive: true });
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 function send(res, status, body, headers = {}) {
   const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
@@ -87,6 +88,21 @@ function publicUser(u) {
 }
 
 // ---------- static ----------
+function staticHeaders(filePath) {
+  const ext = extname(filePath).toLowerCase();
+  const type = MIME[ext] || 'application/octet-stream';
+  const isHtml = ext === '.html';
+  const isAsset = ['.css', '.js', '.mjs', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.webmanifest'].includes(ext);
+  return {
+    'content-type': type,
+    'cache-control': isHtml ? 'no-cache' : (isAsset ? 'public, max-age=3600, stale-while-revalidate=86400' : 'public, max-age=300'),
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+    ...(isHtml ? { 'content-security-policy': "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" } : {})
+  };
+}
+
 async function serveStatic(res, urlPath) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
   if (rel.endsWith('/')) rel += 'index.html';
@@ -95,10 +111,14 @@ async function serveStatic(res, urlPath) {
   if (!filePath.startsWith(PUBLIC)) return send(res, 403, 'forbidden', { 'content-type': 'text/plain' });
   try {
     const data = await readFile(filePath);
-    return send(res, 200, data, { 'content-type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream' });
+    return send(res, 200, data, staticHeaders(filePath));
   } catch {
     // SPA fallback
-    try { const data = await readFile(join(PUBLIC, 'index.html')); return send(res, 200, data, { 'content-type': 'text/html; charset=utf-8' }); }
+    try {
+      const htmlPath = join(PUBLIC, 'index.html');
+      const data = await readFile(htmlPath);
+      return send(res, 200, data, staticHeaders(htmlPath));
+    }
     catch { return send(res, 404, 'not found', { 'content-type': 'text/plain' }); }
   }
 }

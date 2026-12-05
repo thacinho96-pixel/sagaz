@@ -1,73 +1,179 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Find This Base — clan clone (no ads, no paywall)</title>
+  <title>Sagaz Base Finder — Encontre a base de Clash of Clans pelo print</title>
+  <meta name="description" content="Envie um print da base de Clash of Clans e encontre vídeos 3 estrelas e baselinks correspondentes. Ferramenta gratuita para clãs, sem anúncios e sem paywall." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="application-name" content="Sagaz Base Finder" />
+  <meta name="apple-mobile-web-app-title" content="Sagaz Base Finder" />
+  <link rel="canonical" href="https://sagaz-base-finder.onrender.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sagaz Base Finder" />
+  <meta property="og:title" content="Sagaz Base Finder — Encontre a base de Clash of Clans pelo print" />
+  <meta property="og:description" content="Envie um print da base e encontre vídeos 3 estrelas e baselinks. Gratuito, sem anúncios e sem paywall." />
+  <meta property="og:url" content="https://sagaz-base-finder.onrender.com/" />
+  <meta property="og:image" content="https://sagaz-base-finder.onrender.com/favicon.svg" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Sagaz Base Finder — Clash of Clans" />
+  <meta name="twitter:description" content="Encontre a base certa pelo print. Vídeos 3 estrelas e baselinks, sem anúncios." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Sagaz Base Finder",
+    "url": "https://sagaz-base-finder.onrender.com/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "pt-BR",
+    "description": "Ferramenta para encontrar bases de Clash of Clans a partir de screenshot, com busca por vídeos 3 estrelas e baselinks.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
   <header class="topbar">
-    <strong>🔍 Find This Base — Clan</strong>
-    <span class="muted">Clash of Clans screenshot → 3-star videos / baselinks · sem anúncios · sem paywall</span>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V5l7-3Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11" r="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 13.5V16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <p class="brand-name">Sagaz <span class="accent">Base Finder</span></p>
+        <p class="brand-tag">Clash of Clans • print → base certa</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill">Gratuito</span>
+      <span class="pill pill-muted">Sem anúncios</span>
+    </div>
   </header>
 
-  <main>
-    <section class="card upload">
-      <button id="uploadBtn" class="bigbtn">📤 Upload Image(s)</button>
-      <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.jfif,.pjp,.pjpeg,.webp" multiple hidden />
-
-      <label class="toggle">
-        <span>🎬 3-star video</span>
-        <input id="modeToggle" type="checkbox" />
-        <span>🏰 Baselink</span>
-      </label>
-
-      <p id="notice" class="notice" hidden></p>
-      <p class="muted">Envie prints da base. Só .png/.jpg/.jpeg/.webp. Máx. 10 por vez. Processamento sequencial.</p>
+  <main id="main">
+    <section class="hero card">
+      <p class="eyebrow">Ferramenta para clãs</p>
+      <h1>Encontre a base pelo <span class="accent">print</span>.</h1>
+      <p class="hero-lead">Envie a screenshot da base de Clash of Clans e localize o vídeo 3 estrelas ou o baselink correspondente. Rápido, sem anúncios e sem paywall.</p>
+      <div class="hero-stats" aria-label="Destaques">
+        <div class="stat"><strong>3★</strong><span>Busca por vídeo</span></div>
+        <div class="stat"><strong>Link</strong><span>Baselink / cópia</span></div>
+        <div class="stat"><strong>0</strong><span>Anúncios</span></div>
+      </div>
     </section>
 
-    <section id="results" class="results"></section>
+    <section class="card upload" aria-labelledby="upload-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Buscar</p>
+          <h2 id="upload-title">Envie o print da base</h2>
+          <p class="muted">Formatos: .png, .jpg, .jpeg, .webp. Até 10 imagens por vez (processamento sequencial).</p>
+        </div>
+      </div>
 
-    <!-- Clan library (self-hosted DB; original findthisbase uses its own proprietary scraped DB) -->
-    <section class="card clan">
-      <h2>🛡️ Biblioteca do clã</h2>
-      <p class="muted">Adicione bases que você conhece pra eles virarem pesquisáveis pelo print. Vídeos do YouTube, baselinks, times, etc.</p>
-      <form id="addForm">
-        <select id="addKind">
-          <option value="video">🎬 3-star video</option>
-          <option value="baselink">🏰 Baselink</option>
-        </select>
-        <input name="title" placeholder="Título (ex: TH18 meta base)" />
-        <input name="url" placeholder="URL do vídeo do YouTube / origem" />
-        <input name="baselinkUrl" placeholder="Baselink (link.clashofclans.com...)" />
-        <input name="providedBy" placeholder="Provided by (canal/autor)" />
-        <input name="providedByUrl" placeholder="URL do canal/autor" />
-        <input name="extraInfo" placeholder="extraInfo (ex: army used)" />
-        <input name="th" type="number" placeholder="TH (18/19...)" />
-        <input id="addImage" name="image" type="file" accept="image/*" />
-        <button type="submit">Adicionar à biblioteca</button>
+      <div class="upload-actions">
+        <button id="uploadBtn" class="bigbtn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Enviar imagem(s)
+        </button>
+        <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.jfif,.pjp,.pjpeg,.webp" multiple hidden />
+
+        <label class="toggle" title="Alternar entre vídeo 3 estrelas e baselink">
+          <span class="toggle-label">Vídeo 3★</span>
+          <input id="modeToggle" type="checkbox" aria-label="Alternar para baselink" />
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span class="toggle-label">Baselink</span>
+        </label>
+      </div>
+
+      <p id="notice" class="notice" hidden role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="results" class="results" aria-label="Resultados da busca" aria-live="polite"></section>
+
+    <section class="card clan" aria-labelledby="library-title">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow">Biblioteca do clã</p>
+          <h2 id="library-title">Adicione bases conhecidas</h2>
+          <p class="muted">Cadastre vídeos/baselinks para torná-los pesquisáveis pelo print. O índice é do seu próprio clã.</p>
+        </div>
+        <button id="refreshClan" type="button" class="btn-secondary">Atualizar lista</button>
+      </div>
+
+      <form id="addForm" class="add-form">
+        <label class="field"><span>Tipo</span>
+          <select id="addKind" name="kind">
+            <option value="video">Vídeo 3★</option>
+            <option value="baselink">Baselink</option>
+          </select>
+        </label>
+        <label class="field"><span>Título</span><input name="title" placeholder="Ex.: TH16 anti 3★" /></label>
+        <label class="field"><span>URL do vídeo / origem</span><input name="url" placeholder="https://youtube.com/..." /></label>
+        <label class="field"><span>Baselink</span><input name="baselinkUrl" placeholder="https://link.clashofclans.com/..." /></label>
+        <label class="field"><span>Autor / canal</span><input name="providedBy" placeholder="Nome do canal" /></label>
+        <label class="field"><span>URL do autor</span><input name="providedByUrl" placeholder="https://..." /></label>
+        <label class="field"><span>Info extra</span><input name="extraInfo" placeholder="Ex.: army used / notes" /></label>
+        <label class="field field-small"><span>TH</span><input name="th" type="number" min="1" max="20" placeholder="16" /></label>
+        <label class="field"><span>Imagem da base</span><input id="addImage" name="image" type="file" accept="image/*" /></label>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Adicionar à biblioteca</button>
+        </div>
       </form>
-      <button id="refreshClan" type="button">Atualizar lista</button>
       <div id="clanList"></div>
+    </section>
+
+    <section class="card faq" aria-labelledby="faq-title">
+      <p class="eyebrow">Como funciona</p>
+      <h2 id="faq-title">Simples para o clã usar</h2>
+      <div class="faq-grid">
+        <article class="faq-item"><h3>1. Envie o print</h3><p>Faça upload da screenshot da base. A busca compara a imagem com a biblioteca cadastrada.</p></article>
+        <article class="faq-item"><h3>2. Veja o resultado</h3><p>Receba o vídeo 3 estrelas ou o baselink correspondente, com link e inspeção visual.</p></article>
+        <article class="faq-item"><h3>3. Alimente a biblioteca</h3><p>Adicione bases conhecidas do clã para melhorar os resultados ao longo do tempo.</p></article>
+      </div>
     </section>
   </main>
 
-  <!-- Inspect modal: compare your uploaded base vs found base (original app-inspect) -->
-  <div id="inspect" class="modal" hidden>
+  <div id="inspect" class="modal" hidden role="dialog" aria-modal="true" aria-label="Inspecionar base">
     <div class="modal-inner">
-      <button id="closeInspect" class="close">❌ Close</button>
-      <button id="toggleOriginal" type="button">Show original</button>
-      <img id="inspectImg" alt="base" />
+      <div class="modal-bar">
+        <strong>Inspecionar base</strong>
+        <div class="modal-bar-actions">
+          <button id="toggleOriginal" type="button" class="btn-secondary">Mostrar original</button>
+          <button id="closeInspect" class="close btn-secondary" type="button">Fechar</button>
+        </div>
+      </div>
+      <img id="inspectImg" alt="Comparação da base" />
     </div>
   </div>
 
   <footer class="footer">
-    <span>Sem anúncios. Sem paywall. Sem rastreamento.</span>
-    <span>Modelo de detecção original (Roboflow, CC BY 4.0) — no seu clone, use seus dados.</span>
-    <span>Não afiliado à Supercell. Clash of Clans é marca da Supercell.</span>
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">Sagaz Base Finder</p>
+        <p class="muted">Feito para clãs. Sem anúncios. Sem paywall. Sem rastreamento.</p>
+      </div>
+      <div class="footer-meta">
+        <p>Não afiliado à Supercell. Clash of Clans é marca da Supercell.</p>
+        <p>Os resultados dependem da biblioteca cadastrada neste serviço.</p>
+      </div>
+    </div>
   </footer>
 
+  <noscript><p class="noscript">Este site precisa de JavaScript para buscar bases.</p></noscript>
   <script src="/app.js" type="module"></script>
 </body>
 </html>
