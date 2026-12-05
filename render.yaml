@@ -1,0 +1,27 @@
+# Render (or similar Node host with persistent disk). Provide secrets as env vars in dashboard; NOT in repo.
+services:
+  - type: web
+    name: findthisbase-clan
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/User
+    disk:
+      name: findthisbase-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PORT
+        value: "3000"
+      - key: FTB_DATA_DIR
+        value: /data
+      - key: FTB_CLAN_MODE
+        value: "true"
+      # secrets (set in dashboard, NOT committed):
+      # - key: ROBOFLOW_API_KEY
+      # - key: FTB_ROBOFLOW_MODEL
+      # - key: YOUTUBE_API_KEY
+      # - key: GOOGLE_CLOUD_VISION_API_KEY

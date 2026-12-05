@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Find This Base — clan clone (no ads, no paywall)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <strong>🔍 Find This Base — Clan</strong>
+    <span class="muted">Clash of Clans screenshot → 3-star videos / baselinks · sem anúncios · sem paywall</span>
+  </header>
+
+  <main>
+    <section class="card upload">
+      <button id="uploadBtn" class="bigbtn">📤 Upload Image(s)</button>
+      <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.jfif,.pjp,.pjpeg,.webp" multiple hidden />
+
+      <label class="toggle">
+        <span>🎬 3-star video</span>
+        <input id="modeToggle" type="checkbox" />
+        <span>🏰 Baselink</span>
+      </label>
+
+      <p id="notice" class="notice" hidden></p>
+      <p class="muted">Envie prints da base. Só .png/.jpg/.jpeg/.webp. Máx. 10 por vez. Processamento sequencial.</p>
+    </section>
+
+    <section id="results" class="results"></section>
+
+    <!-- Clan library (self-hosted DB; original findthisbase uses its own proprietary scraped DB) -->
+    <section class="card clan">
+      <h2>🛡️ Biblioteca do clã</h2>
+      <p class="muted">Adicione bases que você conhece pra eles virarem pesquisáveis pelo print. Vídeos do YouTube, baselinks, times, etc.</p>
+      <form id="addForm">
+        <select id="addKind">
+          <option value="video">🎬 3-star video</option>
+          <option value="baselink">🏰 Baselink</option>
+        </select>
+        <input name="title" placeholder="Título (ex: TH18 meta base)" />
+        <input name="url" placeholder="URL do vídeo do YouTube / origem" />
+        <input name="baselinkUrl" placeholder="Baselink (link.clashofclans.com...)" />
+        <input name="providedBy" placeholder="Provided by (canal/autor)" />
+        <input name="providedByUrl" placeholder="URL do canal/autor" />
+        <input name="extraInfo" placeholder="extraInfo (ex: army used)" />
+        <input name="th" type="number" placeholder="TH (18/19...)" />
+        <input id="addImage" name="image" type="file" accept="image/*" />
+        <button type="submit">Adicionar à biblioteca</button>
+      </form>
+      <button id="refreshClan" type="button">Atualizar lista</button>
+      <div id="clanList"></div>
+    </section>
+  </main>
+
+  <!-- Inspect modal: compare your uploaded base vs found base (original app-inspect) -->
+  <div id="inspect" class="modal" hidden>
+    <div class="modal-inner">
+      <button id="closeInspect" class="close">❌ Close</button>
+      <button id="toggleOriginal" type="button">Show original</button>
+      <img id="inspectImg" alt="base" />
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Sem anúncios. Sem paywall. Sem rastreamento.</span>
+    <span>Modelo de detecção original (Roboflow, CC BY 4.0) — no seu clone, use seus dados.</span>
+    <span>Não afiliado à Supercell. Clash of Clans é marca da Supercell.</span>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

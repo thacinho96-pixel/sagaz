@@ -1,0 +1,24 @@
+{
+  "name": "findthisbase-clone",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Ad-free, no-paywall, self-hosted clone of findthisbase.com for a private clan. Clash of Clans screenshot -> matching 3-star YouTube videos / baselinks.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "ingest-youtube": "node --env-file-if-exists=.env ingest-youtube.mjs",
+    "test": "node test/smoke.mjs && node test/e2e-image.mjs && node test/baselink.mjs",
+    "test:e2e": "node test/e2e-image.mjs",
+    "test:baselink": "node test/baselink.mjs",
+    "test:ingest": "node test/ingest-e2e.mjs",
+    "test:all": "npm test && npm run test:ingest",
+    "bench": "node test/matching-bench.mjs",
+    "bench:real": "node test/matching-bench-real.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
