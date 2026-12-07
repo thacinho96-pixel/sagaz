@@ -1,7 +1,7 @@
 {
   "name": "Sagaz Base Finder",
   "short_name": "SagazBase",
-  "description": "Encontre a base de Clash of Clans pelo print. Vídeos 3 estrelas e baselinks, sem anúncios.",
+  "description": "Encontre a base de Clash of Clans pelo print. Videos 3 estrelas e baselinks, sem anuncios.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

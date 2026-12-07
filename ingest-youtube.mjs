@@ -88,9 +88,12 @@ async function main() {
     let videoFile = v.localPath;
 
     if (!videoFile) {
-      videoFile = join(tmp, 'video.mp4');
+      videoFile = join(tmp, 'video.%(ext)s');
       const dl = spawnSync('yt-dlp', ['-f', 'b[height<=720]/bv*[height<=720]+ba/b', '-o', videoFile, `https://www.youtube.com/watch?v=${v.videoId}`], { stdio: 'inherit' });
       if (dl.status !== 0) { console.error('download failed', v.videoId); continue; }
+      const actual = readdirSync(tmp).find(f => f.startsWith('video.') && !f.endsWith('.pgm') && !f.endsWith('.png'));
+      if (!actual) { console.error('downloaded file missing for', v.videoId); continue; }
+      videoFile = join(tmp, actual);
       // capture description to auto-extract a baselink
       const d = spawnSync('yt-dlp', ['--skip-download', '--print', 'description', `https://www.youtube.com/watch?v=${v.videoId}`], { encoding: 'utf8' });
       if (d.status === 0) v.description = d.stdout || '';

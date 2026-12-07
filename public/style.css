@@ -17,7 +17,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
   color: var(--text);
   background:
     radial-gradient(1200px 500px at 10% -10%, rgba(245,158,11,.18), transparent 60%),
@@ -86,7 +86,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
 .section-head.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: 1.55rem; letter-spacing: -.02em; }
 .muted { color: var(--muted); }
-.upload { margin-bottom: 20px; }
+.upload { margin-bottom: 20px; transition: border-color .15s, background .15s; }
+.upload.dragover { border-color: rgba(245,158,11,.7); background: rgba(245,158,11,.06); box-shadow: 0 0 0 2px rgba(245,158,11,.15) inset; }
 .upload-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .bigbtn {
   display: inline-flex; align-items: center; gap: 10px;
@@ -204,11 +205,60 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .faq-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
-  .topbar { padding: 14px 16px; flex-direction: column; align-items: flex-start; }
-  main { padding: 18px 14px 28px; }
-  .card, .hero { padding: 22px 18px; }
-  .upload-actions { flex-direction: column; align-items: flex-start; }
-  .bigbtn { width: 100%; justify-content: center; }
-  .add-form { grid-template-columns: 1fr; }
+  .topbar { padding: 14px 16px; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .brand-mark { width: 42px; height: 42px; }
+  .brand-name { font-size: 1rem; }
+  main { padding: 14px 12px 24px; }
+  .card, .hero { padding: 20px 16px; border-radius: 16px; }
+  .hero h1 { font-size: 2rem; }
+  .hero-lead { font-size: .98rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { min-width: 0; padding: 12px 10px; text-align: center; }
+  .stat strong { font-size: 1rem; }
+  .upload-actions { flex-direction: column; align-items: stretch; }
+  .bigbtn { width: 100%; justify-content: center; min-height: 52px; }
+  .toggle { justify-content: center; width: 100%; padding: 10px 0; }
+  .add-form { grid-template-columns: 1fr; gap: 12px; }
+  .field input, .field select { min-height: 48px; font-size: 16px; }
+  .btn-primary, .btn-secondary, .btn-ghost { min-height: 44px; }
+  .match-actions { flex-direction: column; }
+  .match-actions button { width: 100%; }
+  .scan-head { align-items: flex-start; }
+  .modal { padding: 10px; }
   .modal-bar { flex-direction: column; align-items: flex-start; }
+  .modal-bar-actions { width: 100%; }
+  .modal-bar-actions button { flex: 1; }
+  .footer-inner { padding: 18px 2px; }
 }
+@media (max-width: 420px) {
+  .hero-stats { grid-template-columns: 1fr; }
+  .topbar-badges { width: 100%; }
+}
+
+/* mobile polish */
+html { -webkit-tap-highlight-color: rgba(245,158,11,.15); }
+body { padding-bottom: env(safe-area-inset-bottom); }
+input, select, button { min-height: 44px; }
+@media (max-width: 700px){ .topbar { padding-top: calc(14px + env(safe-area-inset-top)); } }
+
+.tip{margin-top:14px;font-size:.92rem}
+.tip strong{color:#dbe4f5}
+
+/* war bases */
+.add-war{margin-top:8px}
+.add-war-summary{display:inline-flex;list-style:none;cursor:pointer}
+.add-war-summary::-webkit-details-marker{display:none}
+.add-war[open] .add-war-summary{margin-bottom:14px}
+.add-form-war{grid-template-columns:repeat(3,minmax(0,1fr));}
+.war-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+.war-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden}
+.war-card-hit{all:unset;display:block;cursor:pointer;width:100%}
+.war-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#0a1020;display:block}
+.war-thumb-empty{display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+.war-card-body{padding:12px 14px}
+.war-title{display:block;font-size:1rem;margin-bottom:4px}
+.war-meta{font-size:.82rem}
+.war-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.war-actions .btn-secondary,.war-actions .btn-ghost{padding:8px 10px;font-size:.85rem;text-decoration:none}
+@media (max-width: 700px){ .add-form-war{grid-template-columns:1fr;} .war-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;} }
+@media (max-width: 420px){ .war-grid{grid-template-columns:1fr;} }

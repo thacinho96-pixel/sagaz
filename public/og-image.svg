@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#16233a"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="220" fill="#f59e0b" fill-opacity="0.08"/>
+  <circle cx="180" cy="560" r="260" fill="#3b82f6" fill-opacity="0.08"/>
+  <g transform="translate(96 150)">
+    <rect x="0" y="0" width="84" height="84" rx="24" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.35"/>
+    <path d="M42 16l30 13v22c0 22-13 33-30 39-17-6-30-17-30-39V29l30-13Z" fill="#f59e0b" fill-opacity="0.18" stroke="url(#acc)" stroke-width="3"/>
+    <circle cx="42" cy="52" r="11" fill="none" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="42" cy="52" r="3.5" fill="#fbbf24"/>
+    <path d="M42 63v10" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="200" y="205" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#f8fafc">Sagaz </text>
+  <text x="392" y="205" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#fbbf24">Base Finder</text>
+  <text x="96" y="300" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700" fill="#e5eefc">Encontre a base de Clash of Clans pelo print.</text>
+  <text x="96" y="360" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#9aa9c7">Videos 3 estrelas e baselinks. Gratuito, sem anuncios e sem paywall.</text>
+  <g transform="translate(96 430)">
+    <rect x="0" y="0" width="170" height="52" rx="26" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.35"/>
+    <text x="85" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#fde68a">Gratuito</text>
+    <rect x="190" y="0" width="190" height="52" rx="26" fill="#94a3b8" fill-opacity="0.12" stroke="#94a3b8" stroke-opacity="0.25"/>
+    <text x="285" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#e5eefc">Sem anuncios</text>
+    <rect x="400" y="0" width="160" height="52" rx="26" fill="#94a3b8" fill-opacity="0.12" stroke="#94a3b8" stroke-opacity="0.25"/>
+    <text x="480" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#e5eefc">Para clas</text>
+  </g>
+  <text x="96" y="565" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#7f8da8">sagaz-base-finder.onrender.com</text>
+</svg>

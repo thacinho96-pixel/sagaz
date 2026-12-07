@@ -105,18 +105,30 @@ function staticHeaders(filePath) {
 
 async function serveStatic(res, urlPath) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
+  // Google Search Console HTML file verification: /googleXXXX.html
+  if (/^\/google[a-z0-9]+\.html$/i.test(rel)) {
+    const name = basename(rel);
+    return send(res, 200, `google-site-verification: ${name}`, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' });
+  }
   if (rel.endsWith('/')) rel += 'index.html';
   const safe = normalize(rel).replace(/^([/\\])+/, '');
   const filePath = join(PUBLIC, safe);
   if (!filePath.startsWith(PUBLIC)) return send(res, 403, 'forbidden', { 'content-type': 'text/plain' });
   try {
-    const data = await readFile(filePath);
+    let data = await readFile(filePath);
+    const isHtml = extname(filePath).toLowerCase() === '.html';
+    if (isHtml) {
+      const gsv = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+      if (gsv) data = Buffer.from(data.toString('utf8').replace('</head>', `  <meta name="google-site-verification" content="${gsv.replace(/[^a-zA-Z0-9_-]/g,'')}" />\n</head>`));
+    }
     return send(res, 200, data, staticHeaders(filePath));
   } catch {
     // SPA fallback
     try {
       const htmlPath = join(PUBLIC, 'index.html');
-      const data = await readFile(htmlPath);
+      let data = await readFile(htmlPath);
+      const gsv = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+      if (gsv) data = Buffer.from(data.toString('utf8').replace('</head>', `  <meta name="google-site-verification" content="${gsv.replace(/[^a-zA-Z0-9_-]/g,'')}" />\n</head>`));
       return send(res, 200, data, staticHeaders(htmlPath));
     }
     catch { return send(res, 404, 'not found', { 'content-type': 'text/plain' }); }
@@ -139,17 +151,21 @@ const server = createServer(async (req, res) => {
     // ---- serve stored images ----
     if (path.startsWith('/images/')) {
       const name = basename(decodeURIComponent(path.slice('/images/'.length)));
-      try { const data = await readFile(join(IMAGES, name)); return send(res, 200, data, { 'content-type': MIME[extname(name).toLowerCase()] || 'application/octet-stream' }); }
+      try { const data = await readFile(join(IMAGES, name)); return send(res, 200, data, { 'content-type': MIME[extname(name).toLowerCase()] || 'application/octet-stream', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' }); }
       catch { return send(res, 404, 'not found', { 'content-type': 'text/plain' }); }
     }
     if (path.startsWith('/uploads/')) {
       const name = basename(decodeURIComponent(path.slice('/uploads/'.length)));
-      try { const data = await readFile(join(UPLOADS, name)); return send(res, 200, data, { 'content-type': MIME[extname(name).toLowerCase()] || 'application/octet-stream' }); }
+      try { const data = await readFile(join(UPLOADS, name)); return send(res, 200, data, { 'content-type': MIME[extname(name).toLowerCase()] || 'application/octet-stream', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' }); }
       catch { return send(res, 404, 'not found', { 'content-type': 'text/plain' }); }
     }
 
+    // ---- health ----
+    if (path === '/healthz' || path === '/api/health') return json(res, 200, { ok: true, clanMode: CLAN_MODE, ads: ADS });
+
     // ---- API ----
     if (path.startsWith('/api/')) {
+      res.setHeader('x-robots-tag', 'noindex, nofollow');
       const user = userFromReq(req);
 
       // ---- Scan (3-star video) & Baselink, original-compatible ----

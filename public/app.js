@@ -10,6 +10,12 @@ const ALLOWED = ['png','jpg','jpeg','jfif','pjp','pjpeg','webp'];
 const $ = (s) => document.querySelector(s);
 const fileInput = $('#fileInput');
 $('#uploadBtn').onclick = () => fileInput.click();
+const dropZone = document.querySelector('.upload');
+if (dropZone) {
+  ['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', e => { const files = [...(e.dataTransfer?.files||[])]; if (files.length) handleFiles(files); });
+}
 $('#modeToggle').checked = localStorage.getItem('forBaselink') === '1';
 $('#modeToggle').onchange = () => localStorage.setItem('forBaselink', $('#modeToggle').checked ? '1' : '0');
 
@@ -81,9 +87,9 @@ async function computePhashes(file) {
 }
 
 // ---------- upload flow (mirrors original onUpload + 1.5s sequential queue) ----------
-fileInput.onchange = async (e) => {
+async function handleFiles(selectedFiles) {
   const notice = $('#notice'); notice.hidden = true;
-  const files = [...(e.target.files || [])];
+  const files = [...(selectedFiles || [])];
   if (files.length > MAX_UPLOADS_AT_ONCE) { showNotice(`🛑 Máximo de 10 imagens por vez.`); fileInput.value=''; return; }
   const forBaselink = $('#modeToggle').checked;
 
@@ -123,7 +129,8 @@ fileInput.onchange = async (e) => {
     render(); saveResults();
   }
   fileInput.value = '';
-};
+}
+fileInput.onchange = async (e) => { await handleFiles([...(e.target.files||[])]); fileInput.value=''; };
 
 function showNotice(msg){ const n=$('#notice'); n.hidden=false; n.textContent=msg; }
 
@@ -147,14 +154,14 @@ function render(){
     const card = document.createElement('div'); card.className='scan';
     const imgsrc = scan.result?.results?.[0]?.baseImage || scan.previewThumb;
         let inner = `<div class="row scan-head"><strong>${escapeHtml(scan.title)}</strong><button class="btn-ghost" data-del="${scan.id}" aria-label="Remover">Remover</button></div>`;
-    if (scan.status === 'searching') inner += `<p class="muted searching">Buscando correspondências...</p>`;
+    if (scan.status === 'searching') inner += `<p class="muted searching">Buscando correspondencias...</p>`;
     else if (scan.status === 'failed') inner += `<p class="bad">Falhou: ${escapeHtml(scan.error||'')}</p>`;
     else {
       const results = [...(scan.result?.results||[]), ...(scan.result?.resultsRotated||[])];
       inner += `<img class="scan-preview" src="${imgsrc}" alt="Base enviada" loading="lazy" />`;
-      if (!results.length) inner += `<p class="muted">Nenhuma base correspondente ainda. Adicione à biblioteca do clã ou ingira vídeos do YouTube.</p>`;
+      if (!results.length) inner += `<p class="muted">Nenhuma base correspondente ainda. Adicione a biblioteca do cla ou ingira videos do YouTube.</p>`;
       else inner += `<div class="matches">${results.map((r,i)=>resultCard(scan, r, scan.forBaselink, i)).join('')}</div>`;
-      if (scan.result?.hiddenResults) inner += `<p class="muted">${scan.result.hiddenResults} resultados ocultos (no clone sem paywall aparecem; original exigiria crédito).</p>`;
+      if (scan.result?.hiddenResults) inner += `<p class="muted">${scan.result.hiddenResults} resultados ocultos (no clone sem paywall aparecem; original exigiria credito).</p>`;
       if (results.length) inner += `<div class="scan-actions"><button class="btn-secondary" data-shareall="${scan.id}">Compartilhar todos</button></div>`;
     }
     card.innerHTML = inner; root.appendChild(card);
@@ -175,7 +182,7 @@ function resultCard(scan, r, baselink, i){
     <div class="match-top">
       <span class="rating ${ratingClass(rating)}">${rating}%</span>
       <span class="muted">${fmtDate(r.dateTimeAdded)}</span>
-      ${r.rotationAngle>0 ? `<span class="tag">Rotação ${r.rotationAngle}°</span>` : ''}
+      ${r.rotationAngle>0 ? `<span class="tag">Rotacao ${r.rotationAngle}°</span>` : ''}
     </div>
     ${r.extraInfo ? `<p class="muted match-info">${escapeHtml(r.extraInfo)}</p>` : ''}
     ${r.providedBy ? `<p class="muted match-info">Por <a href="${escapeAttr(r.providedByUrl||'#')}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.providedBy)}</a></p>` : ''}
@@ -196,11 +203,13 @@ async function shareOne(key){
   const text = shareText(r, scan.forBaselink);
   if (navigator.share) { try { await navigator.share({ title:'FindThisBase base result', text }); return; } catch {} }
   await navigator.clipboard.writeText(text);
+  showNotice('Resultado copiado para a area de transferencia.');
 }
 async function shareAll(sid){
   const scan = scanRequests.find(s=>s.id==sid); if(!scan) return;
   let t=''; for(const r of allResults(scan)) t += shareAllText(r, scan.forBaselink) + '\n';
   await navigator.clipboard.writeText(t);
+  showNotice('Resultados copiados para a area de transferencia.');
 }
 
 // ---------- inspect (compare your uploaded base vs found base) ----------
@@ -243,7 +252,26 @@ addForm.onsubmit = async (e)=>{
 $('#refreshClan').onclick = refreshClan;
 async function refreshClan(){
   const res = await fetch('/api/Clan/bases'); const data = await res.json();
-  $('#clanList').innerHTML = (data.bases||[]).map(b=>`<div>#${b.id} [${b.kind}] ${escapeHtml(b.title||'')} ${escapeHtml(b.providedBy||'')} ${b.th?'TH'+b.th:''} <a href="#" data-id="${b.id}">remover</a></div>`).join('') || 'vazio';
+  // war bases: manual uploads (no sourceVideoId) first; hide bulk-ingested frames from this view
+  const bases = (data.bases||[]).filter(b=>!b.sourceVideoId).slice(0, 100);
+  $('#clanList').innerHTML = bases.map(b=>{
+    const link = b.url || b.baselinkUrl || '';
+    const img = b.baseImage || '';
+    return `<article class="war-card" data-war="${b.id}">
+      <button class="war-card-hit" data-open-war="${b.id}" aria-label="Abrir ${escapeAttr(b.title||'base')}">
+        ${img ? `<img class="war-thumb" src="${escapeAttr(img)}" alt="${escapeAttr(b.title||'Base')}" loading="lazy" />` : '<div class="war-thumb war-thumb-empty">Sem print</div>'}
+        <div class="war-card-body">
+          <strong class="war-title">${escapeHtml(b.title||('Base #'+b.id))}</strong>
+          <span class="muted war-meta">${escapeHtml(b.extraInfo||'')} ${link ? '• link pronto' : '• sem link'}</span>
+        </div>
+      </button>
+      <div class="war-actions">
+        ${link ? `<a class="btn-secondary war-link" href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer">Abrir ataque</a>` : ''}
+        ${b.baselinkUrl && b.baselinkUrl!==link ? `<a class="btn-secondary war-link" href="${escapeAttr(b.baselinkUrl)}" target="_blank" rel="noopener noreferrer">Baselink</a>` : ''}
+        <button class="btn-ghost war-del" data-id="${b.id}" type="button">Remover</button>
+      </div>
+    </article>`;
+  }).join('') || '<p class="muted">Nenhuma base da guerra ainda. Adicione a primeira.</p>';
   $('#clanList').querySelectorAll('a[data-id]').forEach(a=>a.onclick=async(e)=>{ e.preventDefault(); await fetch('/api/Clan/'+a.dataset.id, {method:'DELETE'}); refreshClan(); });
 }
 
